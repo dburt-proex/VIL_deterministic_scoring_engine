@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import date, datetime
 from pathlib import Path
 from threading import Lock
 from typing import List, Optional
@@ -27,7 +28,14 @@ class AuditLogStore:
             with self.path.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(payload, sort_keys=True) + "\n")
 
-    def list(self, limit: int = 50, route: Optional[Route] = None) -> List[VILScoreObject]:
+    def list(
+        self,
+        limit: int = 50,
+        route: Optional[Route] = None,
+        date_from: Optional[date] = None,
+        date_to: Optional[date] = None,
+        search: Optional[str] = None,
+    ) -> List[VILScoreObject]:
         if not self.path.exists():
             return []
 
@@ -43,6 +51,20 @@ class AuditLogStore:
             except (json.JSONDecodeError, ValueError):
                 continue
             if route and item.route != route:
+                continue
+            try:
+                created_at = datetime.fromisoformat(item.audit.created_at)
+            except ValueError:
+                continue
+            if date_from and created_at.date() < date_from:
+                continue
+            if date_to and created_at.date() > date_to:
+                continue
+            search_text = " ".join(
+                [item.signal_id, item.source, item.signal_type, item.route.value,
+                 item.reason, item.audit.audit_id]
+            ).casefold()
+            if search and search.casefold() not in search_text:
                 continue
             entries.append(item)
             if len(entries) >= limit:

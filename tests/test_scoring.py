@@ -20,6 +20,13 @@ def test_vil_score_uses_verification_cap():
     assert calculate_vil_score(9.2, 5.4) == 5.4
 
 
+def test_vil_score_never_exceeds_either_component():
+    for weighted, verifiability in [(10.0, 0.0), (0.0, 10.0), (4.1, 7.8), (7.2, 3.3)]:
+        score = calculate_vil_score(weighted, verifiability)
+        assert score <= weighted
+        assert score <= verifiability
+
+
 def test_verifiability_rewards_context():
     signal = SignalInput(
         source="website_form",

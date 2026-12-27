@@ -1,5 +1,6 @@
 from app.core.audit import create_audit_record
 from app.core.models import Route, SignalInput, VILScoreObject
+from app.core.policy import ACTIVE_POLICY
 from app.core.routing import DEFAULT_THRESHOLDS, explain_route, route_signal
 from app.core.scoring import DEFAULT_WEIGHTS, calculate_verifiability_score, calculate_vil_score, calculate_weighted_signal_score, infer_criteria_scores
 
@@ -27,7 +28,12 @@ def evaluate_signal(signal: SignalInput) -> VILScoreObject:
     weighted = calculate_weighted_signal_score(criteria, DEFAULT_WEIGHTS)
     verifiability = calculate_verifiability_score(signal)
     final_score = calculate_vil_score(weighted, verifiability)
-    route = route_signal(final_score, signal.risk_flags, DEFAULT_THRESHOLDS)
+    route = route_signal(
+        final_score,
+        signal.risk_flags,
+        DEFAULT_THRESHOLDS,
+        ACTIVE_POLICY.halt_flags,
+    )
     reason = explain_route(route, final_score, signal.risk_flags)
     audit = create_audit_record(
         signal=signal,

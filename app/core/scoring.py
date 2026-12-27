@@ -3,17 +3,9 @@ from __future__ import annotations
 from typing import Dict
 
 from app.core.models import CriteriaScores, SignalInput
+from app.core.policy import ACTIVE_POLICY
 
-DEFAULT_WEIGHTS: Dict[str, float] = {
-    "strategic_alignment": 0.20,
-    "revenue_potential": 0.20,
-    "compounding_leverage": 0.15,
-    "automation_potential": 0.15,
-    "cognitive_load_reduction": 0.10,
-    "urgency": 0.10,
-    "source_quality": 0.05,
-    "completeness": 0.05,
-}
+DEFAULT_WEIGHTS: Dict[str, float] = ACTIVE_POLICY.weights
 
 POSITIVE_TERMS = {
     "lead": ["budget", "urgent", "quote", "estimate", "paid", "contract", "client", "schedule"],

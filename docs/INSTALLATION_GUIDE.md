@@ -36,6 +36,10 @@ curl http://localhost:8000/health
 curl -X POST http://localhost:8000/score -H "Content-Type: application/json" -d @examples/lead_intake_signal.json
 ```
 
+The default scoring and routing policy is read from `configs/policy.yaml`, `configs/scoring_weights.yaml`, and `configs/route_thresholds.yaml`. Set `VIL_POLICY_FILE` to use an alternate policy file. Invalid policy values stop startup instead of silently falling back to defaults.
+
+The dashboard includes repository-backed examples and filtered audit exports. The API supports audit filters via `route`, `from`, `to`, and `search`, with downloadable formats at `/audits/export?format=json` and `/audits/export?format=csv`.
+
 ## Docker
 
 ```bash

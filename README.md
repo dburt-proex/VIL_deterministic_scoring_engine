@@ -64,11 +64,13 @@ The app now includes a browser dashboard for commercial demos and client pilots.
 Dashboard capabilities:
 
 - Manual signal intake form
+- Loadable repository example signals for quick demonstrations
 - Instant VIL route decision
 - Weighted score versus verifiability cap visibility
 - Recommended next action
 - Persistent JSONL audit ledger
 - Recent decisions table
+- Filterable audit history with JSON and CSV export
 - Metrics cards for total signals, average score, pass rate, review load, and HALT count
 
 Run locally:
@@ -92,6 +94,17 @@ curl http://localhost:8000/health
 ```bash
 curl http://localhost:8000/config
 ```
+
+Scoring weights, route thresholds, and HALT flags are loaded from `configs/policy.yaml` and its referenced YAML files. To use an alternate policy, set `VIL_POLICY_FILE` to a policy file; its `weights_file` and `thresholds_file` paths are resolved from the repository/config root. Invalid weights or thresholds prevent the service from starting.
+
+Audit history supports `route`, `from`, `to`, and `search` filters. Download filtered decisions as JSON or CSV:
+
+```bash
+curl -OJ "http://localhost:8000/audits/export?format=csv&route=REVIEW"
+curl -OJ "http://localhost:8000/audits/export?format=json&from=2026-01-01"
+```
+
+Exports intentionally omit signal content. JSON retains the score and audit record; CSV includes stable decision fields and protects spreadsheet formula-like values.
 
 ```bash
 curl -X POST http://localhost:8000/score -H "Content-Type: application/json" -d @examples/lead_intake_signal.json
@@ -142,6 +155,8 @@ http://localhost:8000
 ```bash
 pytest
 ```
+
+CI runs the test suite on Python 3.10–3.12 and builds the Docker image to smoke-test `/health`, `/score`, and persisted `/audits`.
 
 ## Relationship to CASA
 
