@@ -3,23 +3,10 @@ from __future__ import annotations
 from typing import Dict, Iterable, List
 
 from app.core.models import Route
+from app.core.policy import ACTIVE_POLICY
 
-DEFAULT_THRESHOLDS: Dict[str, float] = {
-    "pass": 8.0,
-    "review": 5.0,
-    "clarify": 3.0,
-    "archive": 0.0,
-}
-
-DEFAULT_HALT_FLAGS = {
-    "secrets",
-    "prod_data_destruction",
-    "policy_violation",
-    "unsafe_action",
-    "irreversible_external_action",
-    "regulated_decision",
-    "private_data_exposure",
-}
+DEFAULT_THRESHOLDS: Dict[str, float] = ACTIVE_POLICY.thresholds
+DEFAULT_HALT_FLAGS = set(ACTIVE_POLICY.halt_flags)
 
 
 def has_halt_flag(risk_flags: Iterable[str], halt_flags: Iterable[str] | None = None) -> bool:

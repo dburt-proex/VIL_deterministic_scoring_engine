@@ -1,0 +1,64 @@
+name: Python CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt flake8==7.3.0
+      - name: Lint critical errors
+        run: python -m flake8 app tests --count --select=E9,F63,F7,F82 --show-source --statistics
+      - name: Check dashboard JavaScript syntax
+        run: node --check app/static/app.js
+      - name: Run tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q
+
+  container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build container
+        run: docker build --tag vil-smoke .
+      - name: Start service and verify health
+        run: |
+          docker run --detach --rm --name vil-smoke -p 8000:8000 vil-smoke
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:8000/health
+      - name: Score fixture and verify audit persistence
+        run: |
+          curl --fail --silent --show-error \
+            -H "Content-Type: application/json" \
+            --data @examples/lead_intake_signal.json \
+            http://127.0.0.1:8000/score
+          curl --fail --silent http://127.0.0.1:8000/audits |
+            python -c 'import json,sys; rows=json.load(sys.stdin); assert len(rows) == 1; assert rows[0]["vil_score"] <= rows[0]["weighted_signal_score"]; assert rows[0]["vil_score"] <= rows[0]["verifiability_score"]'
+      - name: Stop service
+        if: always()
+        run: docker stop vil-smoke || true

@@ -36,6 +36,12 @@
           <h2>Commercial Intake Demo</h2>
         </div>
 
+        <label>Load example
+          <select id="exampleSelect">
+            <option value="">Choose a sample signal</option>
+          </select>
+        </label>
+
         <label>Source
           <input id="source" value="website_form" required />
         </label>
@@ -69,7 +75,10 @@
           <input id="riskFlags" placeholder="regulated_decision, private_data_exposure" />
         </label>
 
-        <button type="submit">Score Signal</button>
+        <div class="button-row">
+          <button type="submit">Score Signal</button>
+          <button class="secondary" id="resetBtn" type="reset">Reset</button>
+        </div>
       </form>
 
       <section class="panel result-panel">
@@ -87,7 +96,29 @@
           <p class="eyebrow">Audit Ledger</p>
           <h2>Recent Decisions</h2>
         </div>
-        <button class="secondary" id="refreshBtn" type="button">Refresh</button>
+        <div class="button-row">
+          <button class="secondary" id="exportJsonBtn" type="button">Export JSON</button>
+          <button class="secondary" id="exportCsvBtn" type="button">Export CSV</button>
+          <button class="secondary" id="refreshBtn" type="button">Refresh</button>
+        </div>
+      </div>
+      <div class="audit-filters">
+      <label>Search
+        <input id="auditSearch" type="search" placeholder="Signal ID, source, route, or reason" />
+      </label>
+      <label>Route
+        <select id="auditRoute">
+          <option value="">All routes</option>
+          <option>PASS</option><option>REVIEW</option><option>CLARIFY</option>
+          <option>ARCHIVE</option><option>HALT</option>
+        </select>
+      </label>
+      <label>From
+        <input id="auditFrom" type="date" />
+      </label>
+      <label>To
+        <input id="auditTo" type="date" />
+      </label>
       </div>
       <div class="table-wrap">
         <table>
@@ -104,6 +135,7 @@
         </table>
       </div>
     </section>
+    <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
   </main>
 
   <script src="/static/app.js"></script>
